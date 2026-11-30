@@ -28,22 +28,22 @@
     --surface: var(--white);
     --surface-soft: color-mix(in srgb, var(--white) 55%, var(--light));
     --text: var(--navy);
-    --text-muted: color-mix(in srgb, var(--navy) 62%, var(--light));
-    --accent: var(--blue);
+    --text-muted: color-mix(in srgb, var(--navy) 64%, var(--light));
+    /* Slightly darker than --blue: at least 4.5:1 on every light background. */
+    --accent: color-mix(in srgb, var(--blue) 88%, var(--navy));
     --accent-hover: var(--navy);
     --border: color-mix(in srgb, var(--navy) 15%, transparent);
     --code-bg: color-mix(in srgb, var(--light) 70%, var(--cyan));
     --selection-bg: var(--cyan);
     --selection-text: var(--navy);
-    --focus-ring: color-mix(in srgb, var(--blue) 42%, transparent);
+    --focus-ring: var(--blue);
 
     /* Layout */
     --page-width: 900px;
     --page-gutter: 30px;
     --content-width: 760px;
-    --content-padding: 0px;
 
-    /* Typography: system fonts keep the site fast and dependency-free. */
+    /* Typography: Inter is used only if available; otherwise system fonts. */
     --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
                  "Segoe UI", sans-serif;
     --font-heading: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -67,19 +67,20 @@ html[data-theme="dark"],
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --page-bg: var(--navy);
-    --surface: color-mix(in srgb, var(--navy) 91%, var(--blue));
-    --surface-soft: color-mix(in srgb, var(--navy) 83%, var(--blue));
-    --text: var(--light);
-    --text-muted: color-mix(in srgb, var(--light) 70%, var(--navy));
-    --accent: var(--cyan);
-    --accent-hover: var(--white);
-    --border: color-mix(in srgb, var(--cyan) 20%, transparent);
-    --code-bg: color-mix(in srgb, var(--navy) 88%, var(--blue));
+    /* Nordic Blue dark theme: lighter, softer blue-grey surfaces. */
+    --page-bg: #142330;
+    --surface: #203342;
+    --surface-soft: #2B4050;
+    --text: #EEEEEE;
+    --text-muted: #B2C4CD;
+    --accent: #6199A4;
+    --accent-hover: #D0E3E6;
+    --border: color-mix(in srgb, #D0E3E6 12%, transparent);
+    --code-bg: #1B2C3B;
     --selection-bg: var(--blue);
     --selection-text: var(--white);
-    --focus-ring: color-mix(in srgb, var(--cyan) 48%, transparent);
-    --shadow-soft: 0 8px 26px color-mix(in srgb, #000000 18%, transparent);
+    --focus-ring: #6199A4;
+    --shadow-soft: 0 8px 24px color-mix(in srgb, #000000 16%, transparent);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -95,8 +96,7 @@ html {
     /* Native smooth scrolling for in-page links. Cross-page tab navigation is
        sequenced by navigation-scroll.js; CSS alone cannot set scroll duration. */
     scroll-behavior: smooth;
-    scroll-padding-top: 32px;
-    scroll-restoration: auto;
+    scroll-padding-top: 86px; /* room for the sticky tab bar */
 }
 
 body {
@@ -287,16 +287,17 @@ figure { display: block; }
     margin: 0 auto;
 }
 
+/* The header box is removed from layout so the tabs can stay stuck while the
+   whole page scrolls. Spacing therefore goes on its children. */
 #banner {
-    position: relative;
-    width: 100%;
-    margin: 0 auto;
-    padding: 3rem 0 1.45rem;
-    text-align: center;
+    display: contents;
 }
 
 #banner h1 {
-    margin: 0;
+    width: min(var(--page-width), calc(100% - (var(--page-gutter) * 2)));
+    margin: 0 auto;
+    padding-top: 3rem;
+    text-align: center;
     font-size: clamp(2rem, 5vw, 2.8rem);
     font-weight: 730;
     line-height: 1.12;
@@ -328,25 +329,49 @@ figure { display: block; }
 }
 
 .site-subtitle {
-    max-width: 620px;
+    max-width: min(620px, calc(100% - (var(--page-gutter) * 2)));
     margin: 0.7rem auto 0;
+    text-align: center;
     color: var(--text-muted);
     font-size: 0.95rem;
 }
 
+/* Floating, frosted tab bar. */
 #banner nav {
-    position: static;
+    position: sticky;
+    top: 10px;
+    z-index: 100;
+    isolation: isolate;
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 52px;
-    margin: 1.8rem auto 0;
-    padding: 0.7rem 0;
-    border: 0;
-    background: transparent;
+    gap: 1rem;
+    width: fit-content;
+    max-width: calc(100% - (var(--page-gutter) * 2));
+    margin: 1.4rem auto 0;
+    padding: 0.4rem 0.5rem 0.4rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    box-shadow:
+        0 16px 38px color-mix(in srgb, var(--navy) 15%, transparent),
+        0 4px 12px color-mix(in srgb, var(--navy) 9%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--white) 48%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
     font-size: 0.93rem;
     line-height: 1.4;
+}
+
+/* Fine inner highlight on the glass edge. */
+#banner nav::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
+    pointer-events: none;
 }
 
 #banner nav ul {
@@ -354,7 +379,8 @@ figure { display: block; }
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem 1.55rem;
+    gap: 0.2rem 0;
+    min-width: 0;
     max-width: 100%;
     margin: 0;
     padding: 0;
@@ -371,7 +397,7 @@ figure { display: block; }
 #banner nav a:link,
 #banner nav a:visited {
     display: inline-block;
-    padding: 0.25rem 0;
+    padding: 0.39rem 0.78rem;
     color: var(--text-muted);
     text-decoration: none;
     transition: color var(--motion-fast);
@@ -488,10 +514,6 @@ figure { display: block; }
     font-size: clamp(1.45rem, 3vw, 1.9rem);
 }
 
-#featured p {
-    color: var(--text-muted);
-}
-
 #featured p:last-child { margin-bottom: 0; }
 
 /* -------------------------------------------------------------------------- */
@@ -534,7 +556,6 @@ figure { display: block; }
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow-soft);
-    scroll-margin-top: 28px;
     transition: background-color var(--motion), border-color var(--motion),
                 box-shadow var(--motion), transform var(--motion);
 }
@@ -551,7 +572,7 @@ figure { display: block; }
     margin: 0 0 1.8rem;
     color: var(--text);
     text-align: center;
-    font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+    font-size: 1.6rem;
     letter-spacing: -0.04em;
 }
 
@@ -596,8 +617,8 @@ figure { display: block; }
 :is(#content, .section-body, #featured) h4 { font-size: 1.05rem; }
 :is(#content, .section-body, #featured) :is(h5, h6) { font-size: 1rem; }
 
-:is(#content, .onepage-section) .section-title,
-.section-title { font-size: 1.6rem; }
+/* Needed to win over the panel heading scale above. */
+:is(#content, .onepage-section) .section-title { font-size: 1.6rem; }
 #content .entry-title { font-size: 1.6rem; }
 
 /* Headings following text get some breathing room. */
@@ -921,7 +942,7 @@ li:first-child .hentry,
 }
 
 /* Global micro-interactions: avoid abrupt changes in controls and links. */
-:is(a, button, input, textarea, select, #theme-toggle) {
+:where(a, button, input, textarea, select) {
     transition-property: color, background-color, border-color, box-shadow, opacity, transform;
     transition-duration: var(--motion-fast);
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1029,9 +1050,9 @@ html.has-reveal .onepage-section.reveal.is-visible .section-body {
         --profile-image-width: 165px;
     }
 
-    #banner { padding-top: 2.2rem; }
-    #banner h1 { padding: 0 52px; }
-    #banner nav ul { gap: 0.35rem 1rem; }
+    #banner h1 { padding-top: 2.2rem; }
+    #banner nav a:link,
+    #banner nav a:visited { padding-inline: 0.6rem; }
 
     #featured { margin-top: 1.6rem; }
     #content:not(.onepage-content) { padding: 1.6rem; }
@@ -1051,9 +1072,10 @@ html.has-reveal .onepage-section.reveal.is-visible .section-body {
     }
 
     body { font-size: 15px; }
-    #banner { padding-top: 1.7rem; }
-    #banner nav { padding: 0.65rem 0; }
-    #banner nav ul { gap: 0.25rem 0.75rem; }
+    #banner h1 { padding-top: 1.7rem; }
+    #banner nav { gap: 0.6rem; padding: 0.4rem; }
+    #banner nav a:link,
+    #banner nav a:visited { padding-inline: 0.45rem; }
     #banner nav a { font-size: 0.9rem; }
     #theme-toggle { top: 0.5rem; right: 0.6rem; }
     #featured { padding: 1.25rem; }
@@ -1107,11 +1129,19 @@ html.has-reveal .onepage-section.reveal.is-visible .section-body {
 }
 
 @media print {
-    :root {
+    :root,
+    html[data-theme="dark"],
+    [data-theme="dark"] {
+        color-scheme: light;
         --page-bg: var(--white);
         --surface: var(--white);
+        --surface-soft: var(--white);
+        --code-bg: var(--white);
         --text: var(--navy);
+        --text-muted: var(--navy);
         --accent: var(--navy);
+        --accent-hover: var(--navy);
+        --border: #cccccc;
     }
 
     body { background: var(--white); color: var(--navy); font-size: 11pt; }
@@ -1122,6 +1152,7 @@ html.has-reveal .onepage-section.reveal.is-visible .section-body {
     #banner,
     #featured,
     #content,
+    .onepage-section,
     #about,
     #contentinfo {
         width: 100%;
@@ -1140,45 +1171,8 @@ html.has-reveal .onepage-section.reveal.is-visible .section-body {
     html.has-reveal .onepage-section.reveal .section-body { opacity: 1; transform: none; }
 }
 /* -------------------------------------------------------------------------- */
-/* 11. Floating tab bar                                                        */
+/* 11. Space below the floating tab bar                                        */
 /* -------------------------------------------------------------------------- */
-/* The header box is removed from layout so the tabs can stay stuck while the
-   whole page scrolls. */
-#banner {
-    display: contents;
-}
-
-#banner h1 {
-    width: min(var(--page-width), calc(100% - (var(--page-gutter) * 2)));
-    margin: 0 auto;
-    padding-top: 3rem;
-    text-align: center;
-}
-
-.site-subtitle { text-align: center; }
-
-#banner nav {
-    position: sticky;
-    top: 10px;
-    z-index: 100;
-    width: fit-content;
-    max-width: calc(100% - (var(--page-gutter) * 2));
-    min-height: 0;
-    margin: 1.4rem auto 0;
-    padding: 0.5rem 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: 26px;
-    /* A translucent, local glass layer keeps scrolling text from competing
-       with the navigation while leaving the rest of the page untouched. */
-    background: color-mix(in srgb, var(--surface) 84%, transparent);
-    box-shadow: var(--shadow-soft);
-    -webkit-backdrop-filter: blur(22px) saturate(135%);
-    backdrop-filter: blur(22px) saturate(135%);
-}
-
-html { scroll-padding-top: 86px; }
-.onepage-section { scroll-margin-top: 0; }
-
 /* Keep a visible gap between the floating tab bar and the first white panel.
    The home page may use #featured, a classic #content panel, or the one-page
    Markdown wrapper; cover all three layouts rather than assuming one class. */
@@ -1235,58 +1229,14 @@ body.home #content.onepage-content {
     --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5'/%3E%3C/svg%3E");
 }
 
-@media print {
-    #banner nav { display: none !important; }
-}
-
 /* Theme button inside the floating bar, after the tabs. */
-#banner nav {
-    flex-wrap: nowrap;
-    gap: 1rem;
-    padding: 0.4rem 0.5rem 0.4rem 1.4rem;
-}
-
-#banner nav ul { min-width: 0; }
-
 #banner nav #theme-toggle {
     position: static;
     flex: none;
 }
 
-@media (max-width: 440px) {
-    #banner nav { gap: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 1rem; }
-}
 /* -------------------------------------------------------------------------- */
-/* 14. Frosted tab bar: soften Markdown panels as they pass underneath          */
-/* -------------------------------------------------------------------------- */
-/* The translucent surface lets backdrop-filter blur the cards and text directly
-   behind the sticky navigation. The layered shadow makes the overlap readable
-   even on browsers that do not support backdrop-filter. */
-#banner nav {
-    isolation: isolate;
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
-    border-color: color-mix(in srgb, var(--text) 14%, transparent);
-    box-shadow:
-        0 16px 38px color-mix(in srgb, var(--navy) 15%, transparent),
-        0 4px 12px color-mix(in srgb, var(--navy) 9%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--white) 48%, transparent);
-    -webkit-backdrop-filter: blur(30px) saturate(145%);
-    backdrop-filter: blur(30px) saturate(145%);
-}
-
-/* A fine inner highlight gives the glass edge definition without adding
-   another visible pill or changing the dimensions of the tab bar. */
-#banner nav::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 24%, transparent);
-    pointer-events: none;
-}
-
-/* -------------------------------------------------------------------------- */
-/* 15. Tab cursor: one capsule that glides on hover and between pages          */
+/* 14. Tab cursor: one capsule that glides on hover and between pages          */
 /* -------------------------------------------------------------------------- */
 :root {
     /* Rhythm: change these two values to adjust the whole animation. */
@@ -1294,17 +1244,12 @@ body.home #content.onepage-content {
     --tab-easing: cubic-bezier(0.4, 0, 0.2, 1); /* no overshoot */
 }
 
-#banner nav { padding-left: 0.6rem; }
-
 /* No gap between tabs: the capsule does not jump back to the active tab while
    the pointer travels from one tab to the next. */
 #banner nav ul {
     position: relative;
     isolation: isolate; /* keeps the capsule behind the labels */
-    gap: 0.2rem 0;
 }
-
-#banner nav li { padding: 0.14rem 0.78rem; }
 
 #banner nav a:link,
 #banner nav a:visited {
@@ -1338,9 +1283,6 @@ body.home #content.onepage-content {
         left: anchor(left);
         border-radius: 999px;
         background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-        box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--white) 35%, transparent),
-            0 3px 12px color-mix(in srgb, var(--accent) 12%, transparent);
         opacity: 0;
         pointer-events: none;
         transition:
@@ -1426,4 +1368,61 @@ body.home #content.onepage-content {
     #banner nav ul::before { transition: none !important; }
 
     ::view-transition-group(active-tab-cursor) { animation: none !important; }
+}
+/* -------------------------------------------------------------------------- */
+/* 15. Centred panel titles                                                    */
+/* -------------------------------------------------------------------------- */
+/* Document titles only: all other Markdown headings stay left-aligned. */
+.section-title,
+.entry-title,
+article > header > :is(h1, h2),
+:is(h1, h2):has(> a[rel~="bookmark"]),
+/* Without a template title, a leading Markdown "#" is the document title. */
+.onepage-section:not(:has(.section-title)) > h1:first-child,
+.onepage-section:not(:has(.section-title)) > .section-body > h1:first-child,
+#content:not(.onepage-content) > h1:first-child {
+    text-align: center;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Nordic Blue dark-mode refinements                                           */
+/* Matte navigation: remove glass blur and reflective highlights in dark mode.    */
+/* -------------------------------------------------------------------------- */
+[data-theme="dark"] #banner nav {
+    background: #203342;
+    border-color: color-mix(in srgb, #D0E3E6 10%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+
+[data-theme="dark"] #banner nav::after {
+    box-shadow: none;
+}
+
+
+[data-theme="dark"] #banner nav a:link,
+[data-theme="dark"] #banner nav a:visited {
+    color: #B2C4CD;
+}
+
+
+[data-theme="dark"] #banner nav a:hover,
+[data-theme="dark"] #banner nav a:active,
+[data-theme="dark"] #banner nav li.active a:link,
+[data-theme="dark"] #banner nav li.active a:visited {
+    color: #D0E3E6;
+}
+
+
+[data-theme="dark"] #banner nav li.active {
+    background: color-mix(in srgb, #6199A4 18%, #203342);
+}
+
+
+@supports (anchor-name: --tab) and (top: anchor(top)) {
+    [data-theme="dark"] #banner nav ul::before {
+        background: color-mix(in srgb, #6199A4 18%, #203342);
+    }
 }
