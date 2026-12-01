@@ -31,7 +31,7 @@ and [Yixin Shen](https://yixinshen.github.io/).
 My research aims to deepen our understanding of the quantum security of
 lattice-based cryptographic schemes.
 
-Download my [CV](files/CV.pdf).
+Download my [CV]({static}files/CV.pdf).
 
 <div align="center" style="margin-top: 2rem;">
   <a href="https://youtu.be/2yJgwwDcgV8">
