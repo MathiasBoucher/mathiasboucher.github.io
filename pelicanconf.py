@@ -3,7 +3,7 @@ SITENAME = 'Mathias Boucher'
 SITEURL = ""
 RELATIVE_URLS = True
 
-SITESUBTITLE = "personal webpage"
+SITESUBTITLE = "personal web page"
 
 PATH = "content"
 STATIC_PATHS = ["images", "files"]
